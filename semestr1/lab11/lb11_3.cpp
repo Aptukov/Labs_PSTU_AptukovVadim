@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <clocale>
 #include <windows.h>
+#include <vector>
 
 using namespace std;
 
@@ -111,7 +112,9 @@ void sq_insert_k(SQueue& q, int idx, int k, int start_val) {
 }
 
 void sq_insertion_sort(SQueue& q) {
+    cout << "  Ход сортировки вставками (однонаправленная очередь):\n";
     SQueue sorted;
+    int step = 1;
     while (!sq_empty(q)) {
         int curr = sq_dequeue(q);
         int n = sorted.size;
@@ -125,6 +128,8 @@ void sq_insertion_sort(SQueue& q) {
             sq_enqueue(sorted, s_val);
         }
         if (!placed) sq_enqueue(sorted, curr);
+        cout << "  Шаг " << step++ << " (вставлен элемент " << curr << "): ";
+        sq_print(sorted, "отсортированная часть");
     }
     while (!sq_empty(sorted)) sq_enqueue(q, sq_dequeue(sorted));
 }
@@ -242,7 +247,9 @@ void dq_insert_k(DQueue& q, int idx, int k, int start_val) {
 }
 
 void dq_insertion_sort(DQueue& q) {
+    cout << "  Ход сортировки вставками (двунаправленная очередь):\n";
     DQueue sorted;
+    int step = 1;
     while (!dq_empty(q)) {
         int curr = dq_dequeue(q);
         int n = sorted.size;
@@ -256,6 +263,8 @@ void dq_insertion_sort(DQueue& q) {
             dq_enqueue(sorted, s_val);
         }
         if (!placed) dq_enqueue(sorted, curr);
+        cout << "  Шаг " << step++ << " (вставлен элемент " << curr << "): ";
+        dq_print(sorted, "отсортированная часть");
     }
     while (!dq_empty(sorted)) dq_enqueue(q, dq_dequeue(sorted));
 }
@@ -266,31 +275,58 @@ void dq_clear(DQueue& q) {
 
 int main() {
     SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
     setlocale(LC_ALL, "Russian");
 
-    int init_vals[] = { 40, 10, 50, 20, 30 };
+    int n;
+    cout << "Введите количество начальных элементов очереди: ";
+    cin >> n;
+    vector<int> init_vals(n);
+    cout << "Введите " << n << " элементов через пробел: ";
+    for (int i = 0; i < n; i++) cin >> init_vals[i];
 
-    cout << "ОДНОНАПРАВЛЕННАЯ ОЧЕРЕДЬ\n";
+    int val_front, val_back, idx_at, val_at;
+    cout << "Введите значение для вставки в начало: ";
+    cin >> val_front;
+    cout << "Введите значение для вставки в конец: ";
+    cin >> val_back;
+    cout << "Введите индекс и значение для вставки (через пробел): ";
+    cin >> idx_at >> val_at;
+
+    int target_el, val_before, val_after;
+    cout << "Введите опорный элемент, значение ДО него и значение ПОСЛЕ него (через пробел): ";
+    cin >> target_el >> val_before >> val_after;
+
+    int idx_erase, k_erase;
+    cout << "Введите индекс начала удаления и количество элементов (через пробел): ";
+    cin >> idx_erase >> k_erase;
+
+    int idx_ins_k, k_ins, start_val_k;
+    cout << "Введите индекс вставки, количество элементов и начальное значение (через пробел): ";
+    cin >> idx_ins_k >> k_ins >> start_val_k;
+
+    cout << "\nОДНОНАПРАВЛЕННАЯ ОЧЕРЕДЬ\n";
     SQueue s_q;
     for (int v : init_vals) sq_enqueue(s_q, v);
     sq_print(s_q, "1. Исходная очередь");
 
-    sq_push_front(s_q, 5);
-    sq_enqueue(s_q, 60);
-    sq_insert_at(s_q, 3, 99);
-    sq_print(s_q, "2. Вставка в начало (5), конец (60) и по индексу 3 (99)");
+    sq_push_front(s_q, val_front);
+    sq_enqueue(s_q, val_back);
+    sq_insert_at(s_q, idx_at, val_at);
+    sq_print(s_q, "2. После вставки в начало, конец и по индексу");
 
-    sq_insert_before(s_q, 50, 45);
-    sq_insert_after(s_q, 50, 55);
-    sq_print(s_q, "3. Вставка перед 50 (45) и после 50 (55)");
+    sq_insert_before(s_q, target_el, val_before);
+    sq_insert_after(s_q, target_el, val_after);
+    sq_print(s_q, "3. После вставки до и после опорного элемента");
 
-    sq_erase_k(s_q, 2, 3);
-    sq_print(s_q, "4а. Удаление 3 элементов с индекса 2");
-    sq_insert_k(s_q, 2, 2, 77);
-    sq_print(s_q, "4б. Вставка 2 элементов (77, 78) с индекса 2");
+    sq_erase_k(s_q, idx_erase, k_erase);
+    sq_print(s_q, "4а. После удаления группы элементов");
+    sq_insert_k(s_q, idx_ins_k, k_ins, start_val_k);
+    sq_print(s_q, "4б. После вставки группы элементов");
 
+    cout << "5. Сортировка вставками:\n";
     sq_insertion_sort(s_q);
-    sq_print(s_q, "5. После сортировки вставками");
+    sq_print(s_q, "Итог после сортировки");
 
     sq_clear(s_q);
     sq_print(s_q, "6. После очистки очереди");
@@ -300,25 +336,39 @@ int main() {
     for (int v : init_vals) dq_enqueue(d_q, v);
     dq_print(d_q, "1. Исходная очередь");
 
-    dq_push_front(d_q, 5);
-    dq_enqueue(d_q, 60);
-    dq_insert_at(d_q, 3, 99);
-    dq_print(d_q, "2. Вставка в начало (5), конец (60) и по индексу 3 (99)");
+    dq_push_front(d_q, val_front);
+    dq_enqueue(d_q, val_back);
+    dq_insert_at(d_q, idx_at, val_at);
+    dq_print(d_q, "2. После вставки в начало, конец и по индексу");
 
-    dq_insert_before(d_q, 50, 45);
-    dq_insert_after(d_q, 50, 55);
-    dq_print(d_q, "3. Вставка перед 50 (45) и после 50 (55)");
+    dq_insert_before(d_q, target_el, val_before);
+    dq_insert_after(d_q, target_el, val_after);
+    dq_print(d_q, "3. После вставки до и после опорного элемента");
 
-    dq_erase_k(d_q, 2, 3);
-    dq_print(d_q, "4а. Удаление 3 элементов с индекса 2");
-    dq_insert_k(d_q, 2, 2, 77);
-    dq_print(d_q, "4б. Вставка 2 элементов (77, 78) с индекса 2");
+    dq_erase_k(d_q, idx_erase, k_erase);
+    dq_print(d_q, "4а. После удаления группы элементов");
+    dq_insert_k(d_q, idx_ins_k, k_ins, start_val_k);
+    dq_print(d_q, "4б. После вставки группы элементов");
 
+    cout << "5. Сортировка вставками:\n";
     dq_insertion_sort(d_q);
-    dq_print(d_q, "5. После сортировки вставками");
+    dq_print(d_q, "Итог после сортировки");
 
     dq_clear(d_q);
     dq_print(d_q, "6. После очистки очереди");
 
     return 0;
 }
+
+/*
+
+5
+40 10 50 20 30
+5
+60
+3 99
+50 45 55
+2 3
+2 2 77
+
+*/

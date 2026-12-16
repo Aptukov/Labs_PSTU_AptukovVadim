@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <clocale>
 #include <windows.h>
+#include <vector>
 
 using namespace std;
 
@@ -88,13 +89,17 @@ void s_insert_k(SStack& st, int idx, int k, int start_val) {
 }
 
 void s_insertion_sort(SStack& st) {
+    cout << "  Ход сортировки вставками (однонаправленный стек):\n";
     SStack sorted;
+    int step = 1;
     while (!s_empty(st)) {
         int curr = s_pop(st);
         while (!s_empty(sorted) && sorted.top->data < curr) {
             s_push(st, s_pop(sorted));
         }
         s_push(sorted, curr);
+        cout << "  Шаг " << step++ << " (вставлен элемент " << curr << "): ";
+        s_print(sorted, "отсортированная часть");
     }
     while (!s_empty(sorted)) s_push(st, s_pop(sorted));
 }
@@ -191,13 +196,17 @@ void d_insert_k(DStack& st, int idx, int k, int start_val) {
 }
 
 void d_insertion_sort(DStack& st) {
+    cout << "  Ход сортировки вставками (двунаправленный стек):\n";
     DStack sorted;
+    int step = 1;
     while (!d_empty(st)) {
         int curr = d_pop(st);
         while (!d_empty(sorted) && sorted.top->data < curr) {
             d_push(st, d_pop(sorted));
         }
         d_push(sorted, curr);
+        cout << "  Шаг " << step++ << " (вставлен элемент " << curr << "): ";
+        d_print(sorted, "отсортированная часть");
     }
     while (!d_empty(sorted)) d_push(st, d_pop(sorted));
 }
@@ -208,31 +217,58 @@ void d_clear(DStack& st) {
 
 int main() {
     SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
     setlocale(LC_ALL, "Russian");
 
-    int init_vals[] = { 30, 20, 50, 10, 40 };
+    int n;
+    cout << "Введите количество начальных элементов стека: ";
+    cin >> n;
+    vector<int> init_vals(n);
+    cout << "Введите " << n << " элементов через пробел: ";
+    for (int i = 0; i < n; i++) cin >> init_vals[i];
 
-    cout << "ОДНОНАПРАВЛЕННЫЙ СТЕК\n";
+    int val_top, val_bottom, idx_at, val_at;
+    cout << "Введите значение для вставки в вершину: ";
+    cin >> val_top;
+    cout << "Введите значение для вставки в дно: ";
+    cin >> val_bottom;
+    cout << "Введите индекс и значение для вставки (через пробел): ";
+    cin >> idx_at >> val_at;
+
+    int target_el, val_before, val_after;
+    cout << "Введите опорный элемент, значение ДО него и значение ПОСЛЕ него (через пробел): ";
+    cin >> target_el >> val_before >> val_after;
+
+    int idx_erase, k_erase;
+    cout << "Введите индекс начала удаления и количество элементов (через пробел): ";
+    cin >> idx_erase >> k_erase;
+
+    int idx_ins_k, k_ins, start_val_k;
+    cout << "Введите индекс вставки, количество элементов и начальное значение (через пробел): ";
+    cin >> idx_ins_k >> k_ins >> start_val_k;
+
+    cout << "\nОДНОНАПРАВЛЕННЫЙ СТЕК\n";
     SStack s_st;
     for (int v : init_vals) s_push(s_st, v);
     s_print(s_st, "1. Исходный стек");
 
-    s_push(s_st, 5);
-    s_push_bottom(s_st, 60);
-    s_insert_at(s_st, 3, 99);
-    s_print(s_st, "2. Вставка в вершину (5), дно (60) и по индексу 3 (99)");
+    s_push(s_st, val_top);
+    s_push_bottom(s_st, val_bottom);
+    s_insert_at(s_st, idx_at, val_at);
+    s_print(s_st, "2. После вставки в вершину, дно и по индексу");
 
-    s_insert_before(s_st, 50, 45);
-    s_insert_after(s_st, 50, 55);
-    s_print(s_st, "3. Вставка перед 50 (45) и после 50 (55)");
+    s_insert_before(s_st, target_el, val_before);
+    s_insert_after(s_st, target_el, val_after);
+    s_print(s_st, "3. После вставки до и после опорного элемента");
 
-    s_erase_k(s_st, 2, 3);
-    s_print(s_st, "4а. Удаление 3 элементов с индекса 2");
-    s_insert_k(s_st, 2, 2, 77);
-    s_print(s_st, "4б. Вставка 2 элементов (77, 78) с индекса 2");
+    s_erase_k(s_st, idx_erase, k_erase);
+    s_print(s_st, "4а. После удаления группы элементов");
+    s_insert_k(s_st, idx_ins_k, k_ins, start_val_k);
+    s_print(s_st, "4б. После вставки группы элементов");
 
+    cout << "5. Сортировка вставками:\n";
     s_insertion_sort(s_st);
-    s_print(s_st, "5. После сортировки вставками");
+    s_print(s_st, "Итог после сортировки");
 
     s_clear(s_st);
     s_print(s_st, "6. После очистки стека");
@@ -242,25 +278,39 @@ int main() {
     for (int v : init_vals) d_push(d_st, v);
     d_print(d_st, "1. Исходный стек");
 
-    d_push(d_st, 5);
-    d_push_bottom(d_st, 60);
-    d_insert_at(d_st, 3, 99);
-    d_print(d_st, "2. Вставка в вершину (5), дно (60) и по индексу 3 (99)");
+    d_push(d_st, val_top);
+    d_push_bottom(d_st, val_bottom);
+    d_insert_at(d_st, idx_at, val_at);
+    d_print(d_st, "2. После вставки в вершину, дно и по индексу");
 
-    d_insert_before(d_st, 50, 45);
-    d_insert_after(d_st, 50, 55);
-    d_print(d_st, "3. Вставка перед 50 (45) и после 50 (55)");
+    d_insert_before(d_st, target_el, val_before);
+    d_insert_after(d_st, target_el, val_after);
+    d_print(d_st, "3. После вставки до и после опорного элемента");
 
-    d_erase_k(d_st, 2, 3);
-    d_print(d_st, "4а. Удаление 3 элементов с индекса 2");
-    d_insert_k(d_st, 2, 2, 77);
-    d_print(d_st, "4б. Вставка 2 элементов (77, 78) с индекса 2");
+    d_erase_k(d_st, idx_erase, k_erase);
+    d_print(d_st, "4а. После удаления группы элементов");
+    d_insert_k(d_st, idx_ins_k, k_ins, start_val_k);
+    d_print(d_st, "4б. После вставки группы элементов");
 
+    cout << "5. Сортировка вставками:\n";
     d_insertion_sort(d_st);
-    d_print(d_st, "5. После сортировки вставками");
+    d_print(d_st, "Итог после сортировки");
 
     d_clear(d_st);
     d_print(d_st, "6. После очистки стека");
 
     return 0;
 }
+
+/*
+
+5
+30 20 50 10 40
+5
+60
+3 99
+50 45 55
+2 3
+2 2 77
+
+*/

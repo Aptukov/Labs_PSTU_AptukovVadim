@@ -288,16 +288,16 @@ int main() {
     d_print(d_st, "3. После вставки до и после опорного элемента");
 
     d_erase_k(d_st, idx_erase, k_erase);
-    d_print(d_st, "4а. После удаления группы элементов");
+    d_print(d_st, "4. После удаления группы элементов");
     d_insert_k(d_st, idx_ins_k, k_ins, start_val_k);
-    d_print(d_st, "4б. После вставки группы элементов");
+    d_print(d_st, "5. После вставки группы элементов");
 
-    cout << "5. Сортировка вставками:\n";
+    cout << "6. Сортировка вставками:\n";
     d_insertion_sort(d_st);
     d_print(d_st, "Итог после сортировки");
 
     d_clear(d_st);
-    d_print(d_st, "6. После очистки стека");
+    d_print(d_st, "7. После очистки стека");
 
     return 0;
 }
